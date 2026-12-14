@@ -1,26 +1,228 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  --color-ink: #08090d;
+  --color-surface: #11131a;
+  --color-card: #181b23;
+  --color-card-hover: #1e222c;
+  --color-line: #262a35;
+  --color-line-strong: #343947;
+  --color-lime: #c6ff00;
+  --color-lime-soft: #d9ff5c;
+  --color-lime-deep: #8fb800;
+  --color-muted: #a1a1aa;
+  --color-subtle: #71717a;
+  --color-danger: #ff4d6d;
+  --color-success: #3ddc97;
+  --color-warning: #ffb547;
+  /* Fixed colours that never change with the theme. */
+  --color-onlime: #08090d;
+  --color-volt: #c6ff00;
+  /* Always-dark ink, e.g. tick marks on pale colour swatches. */
+  --color-coal: #08090d;
+  --color-snow: #ffffff;
+  /* Lime used for text/icons (darkened in light mode for contrast). */
+  --color-lime-text: #c6ff00;
+  /* Electric purple: the small (~2%) secondary accent. "flare" is purple at night, warm orange by day. */
+  --color-violet: #a259ff;
+  --color-flare: #a259ff;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-grotesk), var(--font-inter), ui-sans-serif, sans-serif;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --shadow-glow: 0 0 0 1px color-mix(in oklab, var(--color-lime) 25%, transparent), 0 12px 40px -12px color-mix(in oklab, var(--color-lime) 35%, transparent);
+  --shadow-card: 0 24px 60px -30px rgb(0 0 0 / 0.8);
+
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/*
+ * Day / night themes. Dark is the default; the inline script in the root layout
+ * sets data-theme="light" on <html> before first paint when the shopper chose it.
+ * In light mode "white" becomes the foreground colour, so text-white, bg-white/5,
+ * border-white/10 etc. all invert automatically.
+ */
+/*
+ * Day mode swaps the lime accent for a warm sporty orange on clean white surfaces.
+ * Utilities keep their "lime" names, so every bg-lime / text-lime / border-lime
+ * turns orange here, and text on the accent (onlime / volt) turns white.
+ */
+[data-theme="light"] {
+  color-scheme: light;
+  --color-ink: #f7f7f5;
+  --color-surface: #ffffff;
+  --color-card: #ffffff;
+  --color-card-hover: #fff7f1;
+  --color-line: #ebebe8;
+  --color-line-strong: #d4d4cf;
+  --color-muted: #52525b;
+  --color-subtle: #6b6b73;
+  --color-white: #111216;
+  --color-lime: #ff6b1a;
+  --color-lime-soft: #ff8640;
+  --color-lime-deep: #e0530a;
+  --color-lime-text: #c9480b;
+  --color-onlime: #ffffff;
+  --color-volt: #ff6b1a;
+  --color-violet: #7c3aed;
+  --color-flare: #ff8a3d;
+  --color-success: #0f9d63;
+  --color-warning: #b86e00;
+  --color-danger: #e11d48;
+  --shadow-card: 0 24px 60px -30px rgb(40 20 5 / 0.22);
+}
+
+/* The bright accent is perfect as a fill but needs a deeper shade as small text on white. */
+[data-theme="light"] .text-lime,
+[data-theme="light"] .hover\:text-lime:hover,
+[data-theme="light"] .focus-visible\:text-lime:focus-visible,
+[data-theme="light"] .group:hover .group-hover\:text-lime,
+[data-theme="light"] .has-\[\[data-active\]\]\:text-lime:has([data-active]) {
+  color: var(--color-lime-text);
+}
+[data-theme="light"] .text-flare {
+  color: var(--color-lime-text);
+}
+[data-theme="light"] .bg-lime .text-lime,
+[data-theme="light"] .bg-lime.text-lime {
+  color: var(--color-onlime);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-ink);
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--color-ink);
+    color: var(--color-white);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  ::selection {
+    background: var(--color-lime);
+    color: var(--color-onlime);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-lime);
+    outline-offset: 2px;
+  }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
+@layer components {
+  .container-x {
+    width: 100%;
+    max-width: 88rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 640px) {
+    .container-x { padding-inline: 1.5rem; }
+  }
+  /* Wide enough on desktop that the hero slider arrows sit in the margin, clear of the content. */
+  @media (min-width: 1024px) {
+    .container-x { padding-inline: 4rem; }
+  }
+
+  .text-gradient {
+    background: linear-gradient(100deg, #fff 10%, var(--color-lime) 60%, #f4ffd0 95%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  [data-theme="light"] .text-gradient {
+    background-image: linear-gradient(100deg, #d9470a 0%, #ff6b1a 50%, #ff9447 100%);
+  }
+
+  /* Hollow display type used for the giant words behind hero products. */
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px color-mix(in oklab, var(--color-white) 13%, transparent);
+  }
+  .text-outline-lime {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--color-lime-text);
+  }
+
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, color-mix(in oklab, var(--color-white) 5%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklab, var(--color-white) 5%, transparent) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  .skeleton {
+    background: linear-gradient(90deg, var(--color-card) 0%, color-mix(in oklab, var(--color-card), var(--color-white) 8%) 50%, var(--color-card) 100%);
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  .prose-policy h2 {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 600;
+    margin-top: 2.25rem;
+    margin-bottom: 0.75rem;
+    color: #fff;
+  }
+  .prose-policy p,
+  .prose-policy li {
+    color: var(--color-muted);
+    line-height: 1.75;
+  }
+  .prose-policy ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+    margin-block: 0.75rem;
+  }
+  .prose-policy li + li {
+    margin-top: 0.35rem;
+  }
+  .prose-policy a {
+    color: var(--color-lime);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
