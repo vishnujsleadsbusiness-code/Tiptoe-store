@@ -277,7 +277,7 @@ export function ProductPurchase({ product }: { product: Product }) {
             initial={{ y: 100 }}
             animate={{ y: 0 }}
             exit={{ y: 100 }}
-            className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/90 p-3 backdrop-blur-xl lg:hidden"
+            className="fixed inset-x-3 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4.75rem)] z-40 mx-auto max-w-md rounded-2xl border border-line bg-surface/95 p-3 shadow-card backdrop-blur-xl lg:hidden"
           >
             <div className="flex items-center gap-3">
               <div className="min-w-0 flex-1">

@@ -64,8 +64,8 @@ export function Footer() {
         ))}
       </div>
 
-      <div className="container-x grid gap-12 py-14 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
-        <div className="max-w-sm">
+      <div className="container-x grid grid-cols-2 gap-x-6 gap-y-10 py-12 sm:grid-cols-3 sm:gap-12 sm:py-14 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
+        <div className="col-span-2 max-w-sm sm:col-span-3 lg:col-span-1">
           <Logo />
           <p className="mt-5 font-display text-2xl font-semibold leading-tight">
             {siteConfig.tagline.split(" ").slice(0, -1).join(" ")}{" "}

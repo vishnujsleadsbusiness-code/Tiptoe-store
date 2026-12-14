@@ -4,15 +4,17 @@ import { useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Clock, MoveHorizontal, Plus } from "lucide-react";
+import { ArrowRight, Clock, MoveHorizontal, Plus } from "lucide-react";
 import { Reveal } from "@/components/animations/Reveal";
+import { ProductCard } from "@/components/products/ProductCard";
 import { ButtonLink } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/misc";
 import { formatINR } from "@/lib/utils";
 import { cn } from "@/lib/utils";
+import type { Product } from "@/types";
 
 /* -------------------------------------------------------------------------- */
-/* Shop by sport – hover (or focus / tap) a row to swap the imagery on the right */
+/* Shop by sport – tabs; picking a sport swaps the product cards below          */
 /* -------------------------------------------------------------------------- */
 
 export interface SportRow {
@@ -20,7 +22,7 @@ export interface SportRow {
   href: string;
   count: number;
   blurb: string;
-  images: { src: string; name: string; slug: string }[];
+  products: Product[];
 }
 
 export function ShopBySport({ rows }: { rows: SportRow[] }) {
@@ -29,71 +31,69 @@ export function ShopBySport({ rows }: { rows: SportRow[] }) {
 
   return (
     <section className="container-x mt-16 lg:mt-20">
-      <div className="grid items-stretch gap-10 lg:grid-cols-[0.9fr_1.1fr]">
-        <div>
-          <SectionHeading dot eyebrow="Shop by sport" title="Gear up for your game" description="" className="mb-6 sm:mb-8" />
-          <ul className="border-t border-line">
-            {rows.map((r, i) => (
-              <li key={r.href} className="border-b border-line">
-                <Link
-                  href={r.href}
-                  onMouseEnter={() => setActive(i)}
-                  onFocus={() => setActive(i)}
-                  data-active={i === active || undefined}
-                  className="group flex items-center gap-4 py-5 transition"
-                >
-                  <span className="w-8 font-display text-sm tabular-nums text-subtle">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="flex-1">
-                    <span
-                      className={cn(
-                        "font-display text-2xl font-semibold tracking-tight transition sm:text-3xl",
-                        i === active ? "text-white" : "text-white/45 group-hover:text-white",
-                      )}
-                    >
-                      {r.label}
-                    </span>
-                    <sup className="ml-1.5 text-xs font-semibold text-lime">({r.count})</sup>
-                    <span className={cn("mt-1 block text-sm text-muted transition-all", i === active ? "max-h-10 opacity-100" : "max-h-0 opacity-0 sm:max-h-0")}>
-                      {r.blurb}
-                    </span>
-                  </span>
-                  <span
-                    className={cn(
-                      "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition",
-                      i === active ? "border-lime bg-lime text-onlime" : "border-line group-hover:border-lime",
-                    )}
-                  >
-                    <ArrowUpRight className="h-4 w-4" />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <SectionHeading
+        dot
+        eyebrow="Shop by sport"
+        title="Gear up for your game"
+        action={
+          <Link href={row.href} className="group hidden items-center gap-2 text-sm font-semibold text-lime sm:flex">
+            View all {row.label} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+          </Link>
+        }
+      />
 
-        <div className="relative grid min-h-[420px] grid-cols-5 gap-4">
-          <AnimatePresence mode="popLayout" initial={false}>
-            {row.images.slice(0, 2).map((img, i) => (
-              <motion.div
-                key={`${row.href}-${img.slug}`}
-                initial={{ opacity: 0, y: 30, scale: 0.97 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.55, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
-                className={cn("relative overflow-hidden rounded-[2rem] border border-line bg-card", i === 0 ? "col-span-3" : "col-span-2 mt-16")}
-              >
-                <Image src={img.src} alt={img.name} fill sizes="(min-width: 1024px) 30vw, 60vw" className="object-cover" />
-                <Link
-                  href={`/product/${img.slug}`}
-                  className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 rounded-2xl bg-surface/85 px-4 py-3 text-sm font-semibold backdrop-blur-md transition hover:text-lime"
-                >
-                  <span className="truncate">{img.name}</span>
-                  <ArrowRight className="h-4 w-4 shrink-0" />
-                </Link>
-              </motion.div>
+      {/* Tabs scroll sideways on small screens */}
+      <div
+        role="tablist"
+        aria-label="Sports"
+        className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:flex-wrap sm:px-0"
+      >
+        {rows.map((r, i) => {
+          const on = i === active;
+          return (
+            <button
+              key={r.href}
+              type="button"
+              role="tab"
+              id={`sport-tab-${i}`}
+              aria-selected={on}
+              aria-controls="sport-panel"
+              onClick={() => setActive(i)}
+              className={cn(
+                "relative isolate flex shrink-0 snap-start items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-semibold transition",
+                on ? "border-lime text-onlime" : "border-line text-muted hover:border-line-strong hover:text-white",
+              )}
+            >
+              {on && <motion.span layoutId="sport-tab-pill" className="absolute inset-0 -z-10 rounded-full bg-lime" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
+              {r.label}
+              <span className={cn("text-xs", on ? "text-onlime/70" : "text-subtle")}>{r.count}</span>
+            </button>
+          );
+        })}
+      </div>
+      <p className="mt-4 text-sm text-muted">{row.blurb}</p>
+
+      <div id="sport-panel" role="tabpanel" aria-labelledby={`sport-tab-${active}`} className="mt-6">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={row.href}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4"
+          >
+            {row.products.map((p) => (
+              <ProductCard key={p.id} product={p} />
             ))}
-          </AnimatePresence>
-        </div>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      <div className="mt-8 flex justify-center sm:hidden">
+        <ButtonLink href={row.href} variant="outline">
+          View all {row.label} ({row.count}) <ArrowRight className="h-4 w-4" />
+        </ButtonLink>
       </div>
     </section>
   );

@@ -139,7 +139,7 @@ export function Header() {
               <Search className="h-5 w-5" />
             </button>
 
-            <Link href={hydrated && user ? "/account" : "/login"} className={iconBtn} aria-label={user ? "My account" : "Sign in"}>
+            <Link href={hydrated && user ? "/account" : "/login"} className={cn(iconBtn, "hidden lg:flex")} aria-label={user ? "My account" : "Sign in"}>
               {hydrated && user ? (
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-lime text-[11px] font-bold text-onlime">
                   {initials(user.name)}
@@ -149,17 +149,17 @@ export function Header() {
               )}
             </Link>
 
-            <Link href="/wishlist" className={cn(iconBtn, "hidden sm:flex")} aria-label={`Wishlist, ${wishCount} items`}>
+            <Link href="/wishlist" className={cn(iconBtn, "hidden lg:flex")} aria-label={`Wishlist, ${wishCount} items`}>
               <Heart className="h-5 w-5" />
               {hydrated && <CountBadge count={wishCount} />}
             </Link>
 
-            <button className={iconBtn} onClick={() => setCartOpen(true)} aria-label={`Open bag, ${cartCount} items`}>
+            <button className={cn(iconBtn, "hidden lg:flex")} onClick={() => setCartOpen(true)} aria-label={`Open bag, ${cartCount} items`}>
               <ShoppingBag className="h-5 w-5" />
               {hydrated && <CountBadge count={cartCount} />}
             </button>
 
-            <span className="mx-1 hidden h-6 w-px bg-line sm:block" aria-hidden />
+            <span className="mx-1 hidden h-6 w-px bg-line lg:block" aria-hidden />
             <ThemeToggle className="-mr-2 sm:mr-0" />
           </div>
         </div>

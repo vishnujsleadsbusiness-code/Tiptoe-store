@@ -37,7 +37,7 @@ export default function HomePage() {
       href: s.href,
       blurb: s.blurb,
       count: inCategory.length,
-      images: inCategory.slice(0, 2).map((p) => ({ src: p.images[0], name: p.name, slug: p.slug })),
+      products: inCategory.slice(0, 4),
     };
   });
 

@@ -63,20 +63,21 @@ export function CategoryIconGrid() {
           </Link>
         }
       />
-      <Stagger className="grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-5">
+      {/* Phones: one row that scrolls sideways. Tablet and up: 4-column grid. */}
+      <Stagger className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 scrollbar-none sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0">
         {stepTiles.map(({ label, href, image }) => (
-          <StaggerItem key={href}>
+          <StaggerItem key={href} className="w-[38%] shrink-0 snap-start sm:w-auto">
             <Link href={href} className="group block">
-              <span className="relative block aspect-[4/3] overflow-hidden rounded-2xl border border-line bg-card transition group-hover:border-lime/60">
+              <span className="relative block aspect-square overflow-hidden rounded-2xl border border-line bg-card transition group-hover:border-lime/60 sm:aspect-[4/3]">
                 <Image
                   src={image}
                   alt={`${label} shoes`}
                   fill
-                  sizes="(min-width: 640px) 25vw, 50vw"
+                  sizes="(min-width: 640px) 25vw, 40vw"
                   className="object-cover transition duration-700 group-hover:scale-105"
                 />
               </span>
-              <span className="mt-3 block text-center font-display text-lg font-semibold transition group-hover:text-lime">{label}</span>
+              <span className="mt-2.5 block text-center font-display text-sm font-semibold transition group-hover:text-lime sm:mt-3 sm:text-lg">{label}</span>
             </Link>
           </StaggerItem>
         ))}
@@ -95,19 +96,20 @@ export function ThreeDLab({ items }: { items: Product[] }) {
         <div className="relative">
           <SectionHeading
         dot
-            eyebrow="The 3D Lab"
+            eyebrow=""
             title={
               <>
-                Every angle. <span className="text-gradient">Every detail</span>
+                Latest <span className="text-gradient">collection</span>
               </>
             }
             description=""
            
           />
         
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {/* Horizontal snap carousel on phones/tablets, 3-up grid on desktop. */}
+          <div className="-mx-6 flex snap-x snap-mandatory scroll-px-6 gap-4 overflow-x-auto px-6 pb-2 scrollbar-none sm:-mx-10 sm:scroll-px-10 sm:gap-6 sm:px-10 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0 lg:pb-0">
             {items.map((p, i) => (
-              <Reveal key={p.id} delay={i * 0.08}>
+              <Reveal key={p.id} delay={i * 0.08} className="w-[82%] shrink-0 snap-start sm:w-[46%] lg:w-auto">
                 <Product3DCard product={p} />
               </Reveal>
             ))}

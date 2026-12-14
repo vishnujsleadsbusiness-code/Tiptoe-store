@@ -3,6 +3,7 @@ import { CartDrawer } from "@/components/cart/CartDrawer";
 import { QuickView } from "@/components/products/QuickView";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
+import { MobileBottomNav } from "./MobileBottomNav";
 import { MobileNav } from "./MobileNav";
 import { SearchOverlay } from "./SearchOverlay";
 
@@ -21,6 +22,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         {children}
       </main>
       <Footer />
+      <MobileBottomNav />
       <MobileNav />
       <SearchOverlay />
       <CartDrawer />
